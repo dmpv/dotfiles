@@ -1,0 +1,24 @@
+# Global gitignore, read by git from ~/.config/git/ignore (no config needed).
+# Only what this machine and its tools produce belongs here. Project artifacts
+# (dependencies, build output, .env) go into each repo's own .gitignore.
+
+# macOS
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+
+# vim
+*.swp
+*.swo
+*~
+
+# Claude Code: local-only files. The rest of .claude/ is committed on purpose.
+# The **/ prefix lets patterns with a slash match at any depth, not only at
+# the repo root.
+**/.claude/*.local.json
+**/.claude/**/*.log
+CLAUDE.local.md
+**/.claude/worktrees/
