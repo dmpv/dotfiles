@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # worktree-guard: warn about git worktrees of the current repo that live outside
-# the agreed layout <parent>/<repo>.worktrees/. Read-only; always exits 0.
+# the agreed layout <repo>/.worktrees/, and about .worktrees/ not being gitignored.
+# Read-only; always exits 0.
 #
 # Install per repo (hooks are shared by all worktrees of the repo):
 #   printf '#!/bin/sh\nexec "$HOME/.config/git/worktree-guard"\n' > .git/hooks/pre-commit
@@ -8,10 +9,13 @@
 # Can also be run by hand inside any repo.
 common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
 root=${common%/.git}
-ok="$(dirname "$root")/$(basename "$root").worktrees/"
+ok="$root/.worktrees/"
 bad=$(git -C "$root" worktree list --porcelain \
       | awk -v ok="$ok" '/^worktree /{ p=substr($0,10); if (n++ > 0 && index(p, ok) != 1) print p }')
 if [ -n "$bad" ]; then
   printf 'WORKTREE GUARD: worktrees outside %s -- stop and report before going on, do not touch them:\n%s\n' "$ok" "$bad" >&2
+fi
+if [ -d "$ok" ] && ! git -C "$root" check-ignore -q .worktrees/; then
+  printf 'WORKTREE GUARD: %s is not gitignored -- stop and report before going on\n' "$ok" >&2
 fi
 exit 0
